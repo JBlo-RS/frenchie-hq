@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#b45309" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Frenchie HQ" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <title>Frenchie HQ — Care, Health &amp; Memories</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-avatars" id="brandAvatars"></div>
+        <div>
+          <h1>Frenchie HQ</h1>
+          <p class="subtitle">Offline-first care, health &amp; memories for both girls</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Main sections">
+        <button class="nav-tab active" data-tab="today" type="button">Today</button>
+        <button class="nav-tab" data-tab="safety" type="button">Walk Safety</button>
+        <button class="nav-tab" data-tab="health" type="button">Health &amp; Vet</button>
+        <button class="nav-tab" data-tab="memories" type="button">Memories</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn primary sm-icon" id="installAppBtn" type="button" style="display:none;">Install</button>
+        <button class="btn ghost sm-icon" id="backupBtn" type="button" title="Backup &amp; Restore">Backup</button>
+        <button class="btn ghost sm-icon" id="themeToggle" type="button" title="Toggle light/dark theme">Theme</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB 1: TODAY -->
+      <section class="tab-panel active" id="panel-today">
+        <div class="dogs-grid" id="dogCards"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Quick Care Log</h2>
+              <div class="segmented" id="logTargetGroup"></div>
+            </div>
+            <div class="quick-grid" id="quickLogGrid"></div>
+            <form id="customLogForm" class="inline-form">
+              <input id="customLogTitle" type="text" placeholder="Custom log (e.g. nail trim, new food...)" required />
+              <input id="customLogNotes" type="text" placeholder="Optional note" />
+              <button class="btn primary" type="submit">Log</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Recent Activity</h2>
+              <span class="pill" id="todayCountBadge">0 today</span>
+            </div>
+            <div class="feed-list" id="activityFeed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WALK SAFETY -->
+      <section class="tab-panel" id="panel-safety">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Brachycephalic Walk Safety</h2>
+              <div class="segmented">
+                <button type="button" class="seg-btn active" data-unit="C">°C</button>
+                <button type="button" class="seg-btn" data-unit="F">°F</button>
+              </div>
+            </div>
+            <p class="muted">
+              French Bulldogs have shortened airways and overheat much faster than long-snouted breeds. Check conditions before heading out.
+            </p>
+
+            <div class="form-stack">
+              <label class="field">
+                <div class="field-row">
+                  <span>Ambient Temperature</span>
+                  <strong id="tempReadout">19 °C</strong>
+                </div>
+                <input id="safetyTemp" type="range" min="-5" max="38" step="0.5" value="19" />
+              </label>
+
+              <label class="field">
+                <div class="field-row">
+                  <span>Humidity</span>
+                  <strong id="humidityReadout">55%</strong>
+                </div>
+                <input id="safetyHumidity" type="range" min="10" max="100" step="1" value="55" />
+              </label>
+
+              <div class="field-grid">
+                <label class="field">
+                  <span>Sun Exposure</span>
+                  <select id="safetySun">
+                    <option value="shade">Full Shade / Evening</option>
+                    <option value="partly_sunny" selected>Partly Sunny</option>
+                    <option value="direct_sun">Direct Sun</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Walking Surface</span>
+                  <select id="safetySurface">
+                    <option value="grass">Grass / Park</option>
+                    <option value="shaded_path">Shaded Path</option>
+                    <option value="asphalt" selected>Asphalt / Pavement</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Life Stage</span>
+                  <select id="safetyAge">
+                    <option value="puppy">Puppy</option>
+                    <option value="adult" selected>Adult</option>
+                    <option value="senior">Senior (7+ yrs)</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card safety-result" id="safetyResultCard">
+            <div class="safety-badge" id="safetyBadge">Evaluating...</div>
+            <div class="safety-metrics">
+              <div class="metric-box">
+                <span class="metric-label">Risk Index</span>
+                <strong id="safetyRiskScore">—</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Max Walk</span>
+                <strong id="safetyMaxMins">—</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Feels Like</span>
+                <strong id="safetyApparent">—</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Est. Surface</span>
+                <strong id="safetySurfaceTemp">—</strong>
+              </div>
+            </div>
+            <div class="alert-box hidden" id="pavementWarning"></div>
+            <ul class="tips-list" id="safetyTips"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HEALTH & VET -->
+      <section class="tab-panel" id="panel-health">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Weight Trend</h2>
+              <div class="segmented" id="weightDogTabs"></div>
+            </div>
+            <div class="chart-wrap" id="weightChartWrap"></div>
+            <form id="weightForm" class="inline-form">
+              <input id="weightInput" type="number" step="0.1" min="1" max="30" inputmode="decimal" placeholder="Weight (kg)" required />
+              <input id="weightDate" type="date" required />
+              <input id="weightNotes" type="text" placeholder="Note (optional)" />
+              <button class="btn primary" type="submit">Add Weigh-In</button>
+            </form>
+            <div class="mini-list" id="weightList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Care &amp; Vet Reminders</h2>
+              <span class="pill" id="reminderCountBadge">0 active</span>
+            </div>
+            <form id="reminderForm" class="stack-form">
+              <div class="field-grid">
+                <input id="remTitle" type="text" placeholder="Reminder (e.g. Booster shot, ear wipe)" required />
+                <select id="remDog"></select>
+              </div>
+              <div class="field-grid">
+                <select id="remCategory">
+                  <option value="health">Health / Vet</option>
+                  <option value="meds">Meds / Preventative</option>
+                  <option value="grooming">Wrinkle / Grooming</option>
+                </select>
+                <input id="remDueDate" type="date" required />
+                <button class="btn primary" type="submit">Add Reminder</button>
+              </div>
+            </form>
+            <div class="feed-list" id="reminderList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: MEMORIES -->
+      <section class="tab-panel" id="panel-memories">
+        <div class="card">
+          <div class="card-head">
+            <h2>Memories Vault</h2>
+            <div class="segmented" id="memoryFilterGroup"></div>
+          </div>
+          <form id="memoryForm" class="upload-bar">
+            <label class="file-picker">
+              <span id="memPhotoLabel">Take or Choose Photo</span>
+              <input id="memPhoto" type="file" accept="image/*" required class="hidden" />
+            </label>
+            <input id="memTitle" type="text" placeholder="Photo title" required />
+            <input id="memCaption" type="text" placeholder="Caption (optional)" />
+            <select id="memDog"></select>
+            <input id="memDate" type="date" required />
+            <button class="btn primary" type="submit">Save Photo</button>
+          </form>
+          <div class="memories-grid" id="memoriesGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav" role="tablist" aria-label="Mobile navigation">
+    <button class="bottom-tab active" data-tab="today" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="bottom-tab" data-tab="safety" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+      <span>Safety</span>
+    </button>
+    <button class="bottom-tab" data-tab="health" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <span>Health</span>
+    </button>
+    <button class="bottom-tab" data-tab="memories" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>
+      <span>Photos</span>
+    </button>
+  </nav>
+
+  <!-- EDIT PROFILE MODAL / MOBILE BOTTOM SHEET -->
+  <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <h2 id="modalTitle">Edit Profile</h2>
+        <button class="btn ghost sm" id="closeModalBtn" type="button">Close</button>
+      </div>
+
+      <div class="avatar-editor">
+        <img id="editAvatarPreview" class="avatar-lg" alt="Dog portrait" />
+        <label class="btn ghost">
+          Take / Choose Portrait
+          <input id="editAvatarFile" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+
+      <form id="editDogForm" class="stack-form">
+        <input type="hidden" id="editDogId" />
+        <div class="field-grid">
+          <label class="field">
+            <span>Name</span>
+            <input id="editName" type="text" required />
+          </label>
+          <label class="field">
+            <span>Coat</span>
+            <input id="editCoat" type="text" />
+          </label>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Birth Date</span>
+            <input id="editBirthDate" type="date" />
+          </label>
+          <label class="field">
+            <span>Target Weight (kg)</span>
+            <input id="editTargetWeight" type="number" step="0.1" inputmode="decimal" min="2" max="25" />
+          </label>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Vet Clinic</span>
+            <input id="editVetName" type="text" placeholder="Clinic name" />
+          </label>
+          <label class="field">
+            <span>Vet Phone</span>
+            <input id="editVetPhone" type="tel" placeholder="Phone number" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Microchip Number</span>
+          <input id="editMicrochip" type="text" placeholder="15-digit microchip ID" />
+        </label>
+        <label class="field">
+          <span>Allergies &amp; Sensitivities</span>
+          <input id="editAllergies" type="text" placeholder="e.g. Chicken, grass pollen, sensitive skin" />
+        </label>
+        <label class="field">
+          <span>Notes</span>
+          <textarea id="editNotes" rows="2"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button class="btn primary" type="submit">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BACKUP & INSTALL MODAL -->
+  <div class="modal-backdrop hidden" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <div class="card-head">
+        <h2 id="backupModalTitle">App Data &amp; Install</h2>
+        <button class="btn ghost sm" id="closeBackupModalBtn" type="button">Close</button>
+      </div>
+      <p class="muted">All logs, profiles, reminders, and uploaded photos are stored privately right on your phone (and work completely offline).</p>
+      <div class="install-steps">
+        <p><strong>iPhone (Safari):</strong> Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> for the full-screen app with your girls' icon.</p>
+        <p><strong>Android (Chrome):</strong> Tap <strong>⋮ Menu</strong> → <strong>Install app</strong>.</p>
+      </div>
+      <div class="modal-actions" style="justify-content: space-between; margin-top: 14px; flex-wrap: wrap; gap: 8px;">
+        <button class="btn primary sm" id="exportJsonBtn" type="button">Export JSON Backup</button>
+        <label class="btn ghost sm">
+          Import Backup
+          <input id="importJsonFile" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
